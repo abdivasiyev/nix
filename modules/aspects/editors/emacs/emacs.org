@@ -454,6 +454,11 @@ Swap the active one by changing the block below, e.g.
 
   (with-eval-after-load 'magit
     (require 'forge))
+
+  (with-eval-after-load 'magit-process
+    (setq magit-process-apply-ansi-colors t)
+    (add-to-list 'magit-git-environment "TERM=xterm-256color")
+    (add-to-list 'magit-git-environment "PRE_COMMIT_COLOR=always"))
 #+end_src
 
 diff-hl in the fringe, kept in sync with magit.
