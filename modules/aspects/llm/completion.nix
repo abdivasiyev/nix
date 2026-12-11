@@ -10,7 +10,7 @@
       config,
       ...
     }:
-      lib.mkIf pkgs.stdenv.isDarwin {
+      lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         launchd.agents.llama-completion = {
           enable = true;
           config = {

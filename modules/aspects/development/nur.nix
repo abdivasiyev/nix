@@ -4,10 +4,6 @@
       inputs.nur.modules.darwin.default
     ];
 
-    homeManager.imports = [
-      inputs.nur.modules.homeManager.default
-    ];
-
     os.nixpkgs.overlays = [
       inputs.nur.overlays.default
     ];

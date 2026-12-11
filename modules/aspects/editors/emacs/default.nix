@@ -14,7 +14,7 @@
       ...
     }: let
       emacs =
-        if pkgs.stdenv.isLinux
+        if pkgs.stdenv.hostPlatform.isLinux
         then pkgs.emacs-pgtk
         else pkgs.emacs;
       emacsPackages = pkgs.emacsPackagesFor emacs;
@@ -124,13 +124,13 @@
       toolsPath = pkgs.lib.makeBinPath tools;
 
       systemPath = lib.concatStringsSep ":" (
-        lib.optionals pkgs.stdenv.isLinux ["/run/wrappers/bin"]
+        lib.optionals pkgs.stdenv.hostPlatform.isLinux ["/run/wrappers/bin"]
         ++ [
           "${config.home.profileDirectory}/bin"
           "/run/current-system/sw/bin"
           "/nix/var/nix/profiles/default/bin"
         ]
-        ++ lib.optionals pkgs.stdenv.isDarwin [
+        ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
           "/opt/homebrew/bin"
           "/opt/homebrew/sbin"
         ]

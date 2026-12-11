@@ -21,7 +21,7 @@
       extensionWidgets = map widgetId (builtins.attrNames extensions);
     in {
       # Default browser on Linux; on macOS it is picked in System Settings.
-      xdg.mimeApps = lib.mkIf pkgs.stdenv.isLinux (let
+      xdg.mimeApps = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (let
         associations = lib.genAttrs [
           "text/html"
           "application/xhtml+xml"
@@ -35,13 +35,13 @@
         associations.added = associations;
         defaultApplications = associations;
       });
-      home.sessionVariables = lib.mkIf pkgs.stdenv.isLinux {
+      home.sessionVariables = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         BROWSER = "floorp";
       };
 
       programs.floorp = {
         enable = true;
-        package = lib.mkIf pkgs.stdenv.isDarwin null;
+        package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin null;
         # Policies reach the signed macOS app through defaults; ignored on Linux.
         darwinDefaultsId = "app.floorp.Floorp";
 
@@ -63,7 +63,7 @@
           settings =
             # macOS anchors the window buttons to the tab strip, which is hidden;
             # a native title bar gives them their own row.
-            lib.optionalAttrs pkgs.stdenv.isDarwin {
+            lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
               "browser.tabs.inTitlebar" = 0;
             }
             // {

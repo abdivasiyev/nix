@@ -16,7 +16,7 @@
 
         # darwin → pinentry-mac (already in systemPackages); linux hosts → GTK dialog
         pinentry.package =
-          if pkgs.stdenv.isDarwin
+          if pkgs.stdenv.hostPlatform.isDarwin
           then pkgs.pinentry_mac
           else pkgs.pinentry-gnome3; # swap for pinentry-qt / pinentry-curses to taste
 

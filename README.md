@@ -38,13 +38,3 @@ sudo darwin-rebuild switch --flake .#maxi
 ```
 EDITOR=vim SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt sops --age -e secrets/secrets.yaml
 ```
-
-## NixOS VM `midi` (UTM)
-
-Push the config first: the VM installs from `github:abdivasiyev/nix#midi`.
-
-```bash
-./scripts/midi.sh
-```
-
-Type the password in the VM window when asked.

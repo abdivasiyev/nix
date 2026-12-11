@@ -25,7 +25,7 @@
     # targets.darwin.copyApps.enable = true;
     # targets.darwin.linkApps.enable = false;
 
-    home.stateVersion = "26.05";
+    home.stateVersion = "26.11";
   };
   den.default.includes = [
     den.batteries.inputs'

@@ -15,7 +15,7 @@ affected host and say which command you ran:
 nix eval --raw .#darwinConfigurations.<host>.config.system.build.toplevel.drvPath
 ```
 
-Hosts: `maxi` (work, darwin), `mini` (personal, darwin), `midi` (linux, UTM VM).
+Hosts: `maxi` (work, darwin), `mini` (personal, darwin).
 Profiles live in `modules/aspects/profiles/`; a host picks one.
 
 ## Structure
@@ -52,9 +52,9 @@ Profiles live in `modules/aspects/profiles/`; a host picks one.
 - Does it evaluate? Run the eval. An unevaluated nix change is an unreviewed one.
 - Is it formatted? `nix fmt <file>` — the repo uses alejandra.
 - Does a new option exist in the pinned input version? Home-manager and nixpkgs
-  are on release-26.05; an option from master will not be there. Check the module
+  are on release-26.11; an option from master will not be there. Check the module
   source under `/nix/store/*-source/modules/` rather than assuming.
-- Is a package pinned to a version that nixpkgs 26.05 actually has?
+- Is a package pinned to a version that nixpkgs 26.11 actually has?
 - Does the change belong to the host that needs it, or did it land globally?
 - Does it duplicate something an existing aspect already does?
 

@@ -131,8 +131,8 @@ reporting completion: build or eval it, run the tests, and show the command.
 
 Nix changes evaluate with
 `nix eval --raw .#darwinConfigurations.<host>.config.system.build.toplevel.drvPath`
-and format with `nix fmt`. Hosts: `maxi` (work), `mini` (personal), `midi`
-(linux). Go changes need `make lint && make test`, and `go fix -diff ./...` must
+and format with `nix fmt`. Hosts: `maxi` (work), `mini` (personal).
+Go changes need `make lint && make test`, and `go fix -diff ./...` must
 produce an empty diff.
 
 ## Agents
