@@ -171,6 +171,9 @@
             };
           };
 
+          # Figma's remote server; authenticates via OAuth from /mcp, no token in the config.
+          figma.url = "https://mcp.figma.com/mcp";
+
           github = {
             command = lib.getExe pkgs.github-mcp-server;
             args = ["stdio"];
