@@ -45,6 +45,7 @@
       www.floorp
       # desktop
       desktop.darwin
+      desktop.omniwm
       desktop.keyboard
       desktop.fonts
       desktop.better-display

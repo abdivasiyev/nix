@@ -45,13 +45,13 @@
       development.sstp
       development.zsh
       development.wakatime
-      development.usta
       development.linear
 
       # www
       www.floorp
       # desktop
       desktop.darwin
+      desktop.omniwm
       desktop.keyboard
       desktop.fonts
       desktop.better-display
@@ -60,7 +60,6 @@
 
       # llm
       llm.claude
-      llm.completion
     ];
   };
 }

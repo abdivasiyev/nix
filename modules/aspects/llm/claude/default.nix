@@ -32,8 +32,8 @@
 
       claude-code = pkgs.claude-code.override {
         manifest = pkgs.lib.importJSON (builtins.fetchurl {
-          url = "https://downloads.claude.ai/claude-code-releases/${version}/manifest.json";
-          sha256 = "07pbidmqn4hg8fv38r5j8r7fs5a45rlhvjfd4m14x8yl0lxiagl8";
+          url = "https://downloads.claude.ai/claude-code-releases/${version}/manifest.zst.json";
+          sha256 = "1pf1m6nmfd3v0m2sk7y356n42jx6g2h9b0abximkc4fsx9pxsn58";
         });
       };
     in {
