@@ -43,6 +43,7 @@
       development.utm
       development.tunnelblick
       development.sstp
+      development.openfortivpn
       development.zsh
       development.wakatime
       development.linear

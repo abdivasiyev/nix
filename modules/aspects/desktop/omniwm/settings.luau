@@ -24,7 +24,6 @@ local settings: OmniWMSettings = {
             "com.crystalidea.macsfancontrol",
             "dev.kdrag0n.MacVirt",
             "net.tunnelblick.tunnelblick",
-            "com.fortinet.forticlient.macos.vpn",
             "com.jetbrains.toolbox",
             "com.bitwarden.desktop",
         },
