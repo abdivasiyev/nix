@@ -9,6 +9,7 @@
         ripgrep
         cloudflared
         glibtool
+        yt-dlp
       ];
     };
   };

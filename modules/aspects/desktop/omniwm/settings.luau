@@ -4,9 +4,6 @@ local settings: OmniWMSettings = {
         ipcEnabled = true,
     },
 
-    -- Every shortcut lives in init.luau on Left Command; an empty list unassigns
-    -- the Option defaults, which Emacs (Meta) and the Russian and Özbekça
-    -- layouts need.
     hotkeys = {},
 
     gaps = {
@@ -19,6 +16,18 @@ local settings: OmniWMSettings = {
         enabled = true,
         width = 2,
         color = { red = 0.996, green = 0.502, blue = 0.098, alpha = 1 },
+    },
+
+    hiddenBar = {
+        hiddenBundleIDs = {
+            "pro.betterdisplay.BetterDisplay",
+            "com.crystalidea.macsfancontrol",
+            "dev.kdrag0n.MacVirt",
+            "net.tunnelblick.tunnelblick",
+            "com.fortinet.forticlient.macos.vpn",
+            "com.jetbrains.toolbox",
+            "com.bitwarden.desktop",
+        },
     },
 
     island = {
