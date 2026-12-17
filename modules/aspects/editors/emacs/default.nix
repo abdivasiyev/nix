@@ -60,6 +60,19 @@
         };
       });
 
+      tgs2png = pkgs.stdenv.mkDerivation {
+        pname = "tgs2png";
+        version = "0.1.0-unstable-2026-09-23";
+        src = pkgs.fetchFromGitHub {
+          owner = "zevlg";
+          repo = "tgs2png";
+          rev = "181f60db5f539f5c5963de3336eac6d07d0da3ab";
+          hash = "sha256-aUua9PdaNtT/fKlMFu6THwHLSJLfL2lWkUIO92lw4yQ=";
+        };
+        nativeBuildInputs = [pkgs.cmake pkgs.pkg-config];
+        buildInputs = [pkgs.libpng pkgs.rlottie];
+      };
+
       datamacs = emacsPackages.trivialBuild rec {
         pname = "datamacs";
         version = "0.0.1";
@@ -129,6 +142,9 @@
         python3
         # NodeJS
         nodejs
+        # Telega animations
+        ffmpeg
+        tgs2png
       ];
 
       toolsPath = pkgs.lib.makeBinPath tools;

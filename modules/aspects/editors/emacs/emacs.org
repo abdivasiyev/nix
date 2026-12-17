@@ -171,6 +171,64 @@ GPG / auth-source.
   (setq mac-command-modifier 'super
         mac-option-modifier 'meta
         mac-control-modifier 'control))
+
+#+end_src
+
+** Russian input method
+
+#+begin_src emacs-lisp
+(require 'quail)
+
+(quail-define-package
+ "russian-mac-phonetic" "Russian" "RU" nil
+ "Russian phonetic layout matching macOS \"Russian - Phonetic\"."
+ nil t t t t nil nil nil nil nil t)
+
+(quail-define-rules
+ ("`" ?щ) ("-" ?ь) ("=" ?ъ)
+ ("q" ?я) ("w" ?ш) ("e" ?е) ("r" ?р) ("t" ?т) ("y" ?ы) ("u" ?у) ("i" ?и)
+ ("o" ?о) ("p" ?п) ("[" ?ю) ("]" ?ж) ("\\" ?э)
+ ("a" ?а) ("s" ?с) ("d" ?д) ("f" ?ф) ("g" ?г) ("h" ?ч) ("j" ?й) ("k" ?к)
+ ("l" ?л) ("'" ?ё)
+ ("z" ?з) ("x" ?х) ("c" ?ц) ("v" ?в) ("b" ?б) ("n" ?н) ("m" ?м)
+ ("~" ?Щ) ("_" ?Ь) ("+" ?Ъ)
+ ("Q" ?Я) ("W" ?Ш) ("E" ?Е) ("R" ?Р) ("T" ?Т) ("Y" ?Ы) ("U" ?У) ("I" ?И)
+ ("O" ?О) ("P" ?П) ("{" ?Ю) ("}" ?Ж) ("|" ?Э)
+ ("A" ?А) ("S" ?С) ("D" ?Д) ("F" ?Ф) ("G" ?Г) ("H" ?Ч) ("J" ?Й) ("K" ?К)
+ ("L" ?Л) ("\"" ?Ё)
+ ("Z" ?З) ("X" ?Х) ("C" ?Ц) ("V" ?В) ("B" ?Б) ("N" ?Н) ("M" ?М))
+
+(setq default-input-method "russian-mac-phonetic")
+#+end_src
+
+** Uzbek input method
+
+#+begin_src emacs-lisp
+(quail-define-package
+ "uzbek-latin-mac" "Uzbek" "UZ" nil
+ "Uzbek Latin layout matching the macOS \"Özbekça\" layout."
+ nil t t t t nil nil nil nil nil t)
+
+(quail-define-rules
+ ("`" ?ʼ) ("[" ?ö) ("]" ?ğ) ("\\" ?\;) (";" ?ş) ("'" ?ç)
+ ("~" ?\") ("{" ?Ö) ("}" ?Ğ) ("|" ?:) (":" ?Ş) ("\"" ?Ç))
+#+end_src
+
+** Switching input methods
+
+=C-\= cycles: English → Russian → Uzbek → English.
+
+#+begin_src emacs-lisp
+(defvar my/input-methods '(nil "russian-mac-phonetic" "uzbek-latin-mac"))
+
+(defun my/cycle-input-method ()
+  "Switch to the next input method in `my/input-methods'."
+  (interactive)
+  (activate-input-method
+   (or (cadr (member current-input-method my/input-methods))
+       (car my/input-methods))))
+
+(global-set-key (kbd "C-\\") #'my/cycle-input-method)
 #+end_src
 
 ** Defaults
@@ -949,6 +1007,7 @@ rustfmt, and diagnostics use clippy (see =eglot-workspace-configuration=).
     (require 'telega-alert)
     (telega-alert-mode 1)
     (telega-mode-line-mode 1)
+    (telega-autoplay-mode 1)
     (setq telega-chat-load-topics-early-for 'is-forum))
 
   (add-hook 'telega-chat-mode-hook #'telega-completions-setup-capf)
