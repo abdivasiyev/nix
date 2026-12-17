@@ -58,6 +58,7 @@
           rev = "f98e59518175e08a6876e47240011b3fb1f41c49";
           hash = "sha256-UDfO4c/xcKZpizWbVgDURwsPVTGwPwgLiW536tk+9lo=";
         };
+        patches = (old.patches or []) ++ [./patches/telega-rich-text.patch];
       });
 
       tgs2png = pkgs.stdenv.mkDerivation {
@@ -142,12 +143,15 @@
         python3
         # NodeJS
         nodejs
-        # Telega animations
+        # Telega
         ffmpeg
         tgs2png
+        qrencode
       ];
 
-      toolsPath = pkgs.lib.makeBinPath tools;
+      darwinTools = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [pkgs.pngpaste];
+
+      toolsPath = pkgs.lib.makeBinPath (tools ++ darwinTools);
 
       systemPath = lib.concatStringsSep ":" (
         lib.optionals pkgs.stdenv.hostPlatform.isLinux ["/run/wrappers/bin"]
@@ -196,7 +200,7 @@
       };
 
       # Home manager installation
-      home.packages = tools;
+      home.packages = tools ++ darwinTools;
 
       # Emacs configurations
       programs.emacs = {

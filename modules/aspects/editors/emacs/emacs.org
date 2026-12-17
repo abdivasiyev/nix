@@ -1008,7 +1008,14 @@ rustfmt, and diagnostics use clippy (see =eglot-workspace-configuration=).
     (telega-alert-mode 1)
     (telega-mode-line-mode 1)
     (telega-autoplay-mode 1)
-    (setq telega-chat-load-topics-early-for 'is-forum))
+    (setq telega-chat-load-topics-early-for 'is-forum)
+    (advice-add 'telega-root--chat-pp :before #'my/telega-expand-forum-topics))
+
+  (defun my/telega-expand-forum-topics (chat &rest _)
+    "Show CHAT's topics in the root buffer unless toggled before."
+    (when (and (not (plist-member chat :telega-topics-visible))
+               (telega-chat-match-p chat 'is-forum))
+      (plist-put chat :telega-topics-visible t)))
 
   (add-hook 'telega-chat-mode-hook #'telega-completions-setup-capf)
 #+end_src

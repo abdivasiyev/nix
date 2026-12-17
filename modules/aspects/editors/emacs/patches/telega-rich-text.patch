@@ -1,0 +1,147 @@
+--- a/telega-rich-text.el
++++ b/telega-rich-text.el
+@@ -32,6 +32,8 @@
+ (declare-function telega-ins--keyboard-button-row "telega-ins"
+                   (buttons msg &rest args))
+ (declare-function telega-ins--date-time-formatting "telega-ins" (timestamp ts-fmt))
++(declare-function telega-ins--date "telega-ins" (timestamp &optional fmt-type))
++(declare-function telega-msg-redisplay "telega-chat" (msg &optional node))
+ 
+ 
+ (defvar telega-rich-text--block-quote-p nil
+@@ -336,13 +338,39 @@
+            (setq pos (1+ pos))))
+        (buffer-string)))))
+ 
++(defun telega-rich-text--collapse-pos (text)
++  "Return position to collapse TEXT of expandable block quote at.
++Return nil if TEXT should not be collapsed.
++Same semantics as for `telega-expandable-blockquote-limit'."
++  (let* ((limit telega-expandable-blockquote-limit)
++         (pos (cond ((integerp limit)
++                     limit)
++                    ((consp limit)
++                     (cond ((>= (car limit) (length text))
++                            nil)
++                           ((and (string-match "\n" text (car limit))
++                                 (< (match-beginning 0) (cdr limit)))
++                            (match-beginning 0))
++                           (t
++                            (cdr limit)))))))
++    (when (and pos (< pos (- (length text) 10)))
++      (while (and (> pos 0)
++                  (= (char-syntax (aref text (1- pos))) ?\s))
++        (cl-decf pos))
++      pos)))
++
+ (defun telega-rich-text--ins-pb-details (pb &optional msg)
+   "Inserter for `pageBlockDetails' page block PB."
+   (let ((open-p (plist-get pb :is_open)))
+-    (telega-ins--with-face 'telega-shadow
+-      (telega-ins (telega-symbol (if open-p 'outline-open 'outline-close))
+-                  " "))
+-    (telega-rich-text--ins-rt (plist-get pb :header))
++    (telega-ins--with-props
++        (when msg
++          (list :action (lambda (msg)
++                          (plist-put pb :is_open (not (plist-get pb :is_open)))
++                          (telega-msg-redisplay msg))))
++      (telega-ins--with-face 'telega-shadow
++        (telega-ins (telega-symbol (if open-p 'outline-open 'outline-close))
++                    " "))
++      (telega-rich-text--ins-rt (plist-get pb :header)))
+     (when open-p
+       (seq-doseq (pb-item (plist-get pb :blocks))
+         (telega-rich-text--ins-pb pb-item msg)))
+@@ -448,7 +476,30 @@
+         ))
+       (pageBlockExpandableBlockQuote
+        (telega-ins-from-newline
+-        (telega-ins "<TODO: pageBlockExpandableBlockQuote>")))
++        (telega-ins--with-props
++            (list :action (lambda (msg)
++                            (plist-put pb :telega-expanded
++                                       (not (plist-get pb :telega-expanded)))
++                            (telega-msg-redisplay msg)))
++          (telega-ins--line-wrap-prefix (telega-symbol 'vbar-left)
++            (let ((start (point)))
++              (telega-rich-text--ins-rt (plist-get pb :text))
++              (unless (or (plist-get pb :telega-expanded) (null msg))
++                (when-let ((collapse-pos
++                            (telega-rich-text--collapse-pos
++                             (buffer-substring-no-properties start (point)))))
++                  (delete-region (+ start collapse-pos) (point))
++                  (telega-ins--with-face 'telega-shadow
++                    (telega-ins (telega-symbol 'eliding)
++                                (telega-symbol 'expand-details))))))
++            (when-let ((credit-rt (plist-get pb :credit)))
++              (telega-ins-from-newline
++               (telega-ins--with-face 'telega-shadow
++                 (telega-rich-text--ins-rt credit-rt))))
++            (unless (bolp)
++              (telega-ins "\n"))))
++        (unless telega-rich-text--block-quote-p
++          (add-text-properties (1- (point)) (point) '(line-height (1 1.25))))))
+       (pageBlockPullQuote
+        (telega-ins-from-newline
+         (telega-rich-text--ins-divider telega-webpage-fill-column)
+@@ -527,7 +578,27 @@
+                    (when-let ((url (telega-tl-str pb-embedded :url)))
+                      (telega-browse-url url)))))
+       (pageBlockEmbeddedPost
+-       (telega-ins "<TODO: pageBlockEmbeddedPost>\n"))
++       (telega-ins-from-newline
++        (telega-ins--line-wrap-prefix (telega-symbol 'vbar-left)
++          (telega-ins--with-props
++              (list :action (lambda (_msg)
++                              (when-let ((url (telega-tl-str pb :url)))
++                                (telega-browse-url url))))
++            (telega-ins--with-face 'bold
++              (telega-ins (telega-tl-str pb :author)))
++            (let ((date (telega-tl-get0 pb :date)))
++              (unless (zerop date)
++                (telega-ins--with-face 'telega-shadow
++                  (telega-ins " • ")
++                  (telega-ins--date date 'date-long)))))
++          (telega-ins "\n")
++          (let ((telega-rich-text--block-quote-p t))
++            (seq-doseq (post-pb (plist-get pb :blocks))
++              (telega-rich-text--ins-pb post-pb msg)))
++          (telega-ins-from-newline
++           (telega-rich-text--ins-pb (plist-get pb :caption)))
++          (unless (bolp)
++            (telega-ins "\n")))))
+       (pageBlockCollage
+        (seq-doseq (pb-item (plist-get pb :blocks))
+          (telega-rich-text--ins-pb pb-item msg))
+@@ -555,17 +626,19 @@
+          (telega-rich-text--ins-rt (plist-get pb :caption)))
+         t))
+       (pageBlockDetails
+-       (telega-button--insert 'telega pb
+-         'action (lambda (button)
+-                   (let* ((val (button-get button :value))
+-                          (new-val (plist-put val :is_open
+-                                              (not (plist-get val :is_open)))))
+-                     ;; TODO: actually open details
+-                     (save-excursion
+-                       (telega-button--update-value button new-val))))
+-         :inserter (lambda (details)
+-                     (telega-rich-text--ins-pb-details details msg))
+-         'help-echo "Toggle details")
++       (if msg
++           (telega-rich-text--ins-pb-details pb msg)
++         (telega-button--insert 'telega pb
++           'action (lambda (button)
++                     (let* ((val (button-get button :value))
++                            (new-val (plist-put val :is_open
++                                                (not (plist-get val :is_open)))))
++                       ;; TODO: actually open details
++                       (save-excursion
++                         (telega-button--update-value button new-val))))
++           :inserter (lambda (details)
++                       (telega-rich-text--ins-pb-details details msg))
++           'help-echo "Toggle details"))
+        (telega-ins-from-newline
+         (telega-rich-text--ins-divider telega-webpage-fill-column)))
+       (pageBlockRelatedArticles
