@@ -50,6 +50,16 @@
         };
       };
 
+      telega = emacsPackages.telega.overrideAttrs (old: {
+        version = "20261209.2240";
+        src = pkgs.fetchFromGitHub {
+          owner = "zevlg";
+          repo = "telega.el";
+          rev = "f98e59518175e08a6876e47240011b3fb1f41c49";
+          hash = "sha256-UDfO4c/xcKZpizWbVgDURwsPVTGwPwgLiW536tk+9lo=";
+        };
+      });
+
       datamacs = emacsPackages.trivialBuild rec {
         pname = "datamacs";
         version = "0.0.1";
@@ -238,6 +248,10 @@
 
             # Database client
             datamacs
+
+            # Telegram client
+            telega
+            alert
 
             # Grammars used by built-in tree-sitter major modes.
             (treesit-grammars.with-grammars (grammars:

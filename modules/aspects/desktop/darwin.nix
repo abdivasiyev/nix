@@ -1,6 +1,11 @@
 {
   den.aspects.desktop.darwin = {
     darwin = {
+      launchd.daemons.limit-maxfiles.serviceConfig = {
+        ProgramArguments = ["/bin/launchctl" "limit" "maxfiles" "61440" "unlimited"];
+        RunAtLoad = true;
+      };
+
       system = {
         keyboard = {
           enableKeyMapping = true;

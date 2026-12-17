@@ -27,27 +27,26 @@ a new package here, add it there too.
 Disable GUI elements before the first frame is created.
 
 #+begin_src emacs-lisp
-(tool-bar-mode -1)
-(scroll-bar-mode -1)
-(menu-bar-mode -1)
+  (tool-bar-mode -1)
+  (scroll-bar-mode -1)
+  (menu-bar-mode -1)
 
-(setq inhibit-splash-screen t
-      use-file-dialog nil
-      ring-bell-function #'ignore
-      custom-file (expand-file-name "custom.el" user-emacs-directory)
-      ;; Packages are supplied by Nix, not package.el.
-      package-enable-at-startup nil)
+  (setq inhibit-splash-screen t
+        use-file-dialog nil
+        ring-bell-function #'ignore
+        custom-file (expand-file-name "custom.el" user-emacs-directory)
+        ;; Packages are supplied by Nix, not package.el.
+        package-enable-at-startup nil)
 
-(load custom-file 'noerror 'nomessage)
+  (load custom-file 'noerror 'nomessage)
 
-(push '(menu-bar-lines . 0) default-frame-alist)
-(push '(tool-bar-lines . 0) default-frame-alist)
-(push '(vertical-scroll-bars) default-frame-alist)
+  (push '(menu-bar-lines . 0) default-frame-alist)
+  (push '(tool-bar-lines . 0) default-frame-alist)
+  (push '(vertical-scroll-bars) default-frame-alist)
 
-(when (eq system-type 'darwin)
-  (setq ns-use-native-fullscreen t))
-
-(add-to-list 'default-frame-alist '(fullscreen . maximized))
+  ;; I switched to OmniWM on Mac, and this does not need anymore for me.
+  ;; (when (eq system-type 'darwin)
+  ;;   (setq ns-use-native-fullscreen t))
 #+end_src
 
 Temporarily increase the GC threshold while loading =init.el=, and start the
@@ -241,9 +240,6 @@ GPG / auth-source.
 
 #+begin_src emacs-lisp
 (global-set-key (kbd "s-n") #'duplicate-line)
-(global-set-key (kbd "M-&") #'project-async-shell-command)
-(global-set-key (kbd "M-!") #'project-shell-command)
-(global-set-key (kbd "C-x c") #'project-compile)
 #+end_src
 
 * Navigation
@@ -502,10 +498,15 @@ direnv via envrc, EditorConfig (built into Emacs 30), shell, trust-manager.
 * Dired
 
 #+begin_src emacs-lisp
-(require 'dired-x)
-(setq-default dired-dwim-target t)
-(when (boundp 'my/nix-coreutils-ls)
-  (setq insert-directory-program my/nix-coreutils-ls))
+  (require 'dired-x)
+  (setq dired-omit-files
+        (concat dired-omit-files "\\|^\\..+$")
+        dired-listing-switches "-alh"
+        dired-mouse-drag-files t)
+
+  (setq-default dired-dwim-target t)
+  (when (boundp 'my/nix-coreutils-ls)
+    (setq insert-directory-program my/nix-coreutils-ls))
 #+end_src
 
 * which-key
@@ -562,7 +563,7 @@ Built into Emacs 30.
 (autoload 'company-coq-mode "company-coq" nil t)
 (add-hook 'coq-mode-hook #'company-coq-mode)
 
-(autoload 'global-company-mode "company" nil t)
+(require 'company-autoloads)
 (add-hook 'after-init-hook #'global-company-mode)
 #+end_src
 
@@ -930,6 +931,29 @@ rustfmt, and diagnostics use clippy (see =eglot-workspace-configuration=).
 #+begin_src emacs-lisp
   (require 'datamacs)
 #+end_src
+
+* Telegram (telega)
+#+begin_src emacs-lisp
+  (setq telega-directory (expand-file-name "telega" user-emacs-directory))
+  (setq telega-accounts
+        `(("personal" telega-database-dir ,(expand-file-name "personal" telega-directory))
+          ("work" telega-database-dir ,(expand-file-name "work" telega-directory))))
+
+  (require 'telega-autoloads)
+  (global-set-key (kbd "C-x t") telega-prefix-map)
+
+  (setq alert-default-style
+        (if (eq system-type 'darwin) 'osx-notifier 'notifications))
+
+  (with-eval-after-load 'telega
+    (require 'telega-alert)
+    (telega-alert-mode 1)
+    (telega-mode-line-mode 1)
+    (setq telega-chat-load-topics-early-for 'is-forum))
+
+  (add-hook 'telega-chat-mode-hook #'telega-completions-setup-capf)
+#+end_src
+
 * End
 
 #+begin_src emacs-lisp
