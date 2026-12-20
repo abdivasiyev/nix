@@ -143,3 +143,5 @@ produce an empty diff.
 - `haskell-reviewer` — after Haskell changes. House style is `abdivasiyev/anima2d`.
 - `k8s-debugger` — a workload failing, unreachable, or not matching its manifest.
 - `homelab-ops` — anything touching `abdivasiyev/homelab`.
+- `swift-engineer` — writing or changing Swift (`abdivasiyev/maya`); also
+  reviews Swift before committing.

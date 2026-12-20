@@ -125,6 +125,7 @@
           haskell-reviewer = ./agents/haskell-reviewer.md;
           k8s-debugger = ./agents/k8s-debugger.md;
           homelab-ops = ./agents/homelab-ops.md;
+          swift-engineer = ./agents/swift-engineer.md;
         };
 
         # Output styles replace part of the built-in system prompt.
