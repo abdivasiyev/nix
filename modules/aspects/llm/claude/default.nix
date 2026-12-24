@@ -36,6 +36,12 @@
           sha256 = "1pf1m6nmfd3v0m2sk7y356n42jx6g2h9b0abximkc4fsx9pxsn58";
         });
       };
+
+      pretooluseGuard = pkgs.writeShellApplication {
+        name = "claude-pretooluse-guard";
+        runtimeInputs = with pkgs; [jq gnugrep git];
+        text = builtins.readFile ./hooks/pretooluse-guard.sh;
+      };
     in {
       sops.secrets = {
         cfAccessClientId = {};
@@ -118,15 +124,7 @@
         # ~/.claude/CLAUDE.md -- loaded into every session.
         context = ./CLAUDE.md;
 
-        # ~/.claude/agents/<name>.md -- invoked explicitly or picked by description.
-        agents = {
-          nix-reviewer = ./agents/nix-reviewer.md;
-          go-reviewer = ./agents/go-reviewer.md;
-          haskell-reviewer = ./agents/haskell-reviewer.md;
-          k8s-debugger = ./agents/k8s-debugger.md;
-          homelab-ops = ./agents/homelab-ops.md;
-          swift-engineer = ./agents/swift-engineer.md;
-        };
+        agentsDir = ./agents;
 
         # Output styles replace part of the built-in system prompt.
         # Switch at runtime with /output-style.
@@ -134,7 +132,45 @@
 
         settings = {
           outputStyle = "grounded";
-          includeCoAuthoredBy = false;
+          agent = "manager";
+          attribution = {
+            commit = "";
+            pr = "";
+          };
+
+          permissions = {
+            ask = [
+              "Bash(git commit)"
+              "Bash(git commit *)"
+              "Bash(git -C * commit *)"
+              "Bash(git -c * commit *)"
+              "Bash(git push)"
+              "Bash(git push *)"
+              "Bash(git -C * push *)"
+              "Bash(git -c * push *)"
+            ];
+            deny = [
+              "Read(~/.config/sops-nix/**)"
+              "Read(//private/var/folders/**/secrets.d/**)"
+              "Read(//var/folders/**/secrets.d/**)"
+              "Agent(Explore)"
+              "Agent(Plan)"
+              "Agent(general-purpose)"
+            ];
+          };
+
+          hooks.PreToolUse = [
+            {
+              matcher = "Bash|Write|Edit";
+              hooks = [
+                {
+                  type = "command";
+                  command = lib.getExe pretooluseGuard;
+                  onFailure = "block";
+                }
+              ];
+            }
+          ];
 
           # Applied to every session.
           env = {

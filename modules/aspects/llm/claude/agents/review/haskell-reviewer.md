@@ -1,7 +1,7 @@
 ---
 name: haskell-reviewer
 description: Reviews Haskell against the anima2d house style — parse-don't-validate, total functions, errors as values, and the strict build. Use after writing or changing Haskell, before pushing.
-tools: Read, Grep, Glob, Bash, mcp__code-graph-mcp__search_code, mcp__code-graph-mcp__query_code, mcp__code-graph-mcp__find_callers, mcp__code-graph-mcp__find_dependencies, mcp__code-graph-mcp__find_prs_for_symbol, mcp__code-graph-mcp__list_services
+tools: Read, Grep, Glob, Bash, mcp__plugin_hm_code-graph-mcp__search_code, mcp__plugin_hm_code-graph-mcp__query_code, mcp__plugin_hm_code-graph-mcp__find_callers, mcp__plugin_hm_code-graph-mcp__find_dependencies, mcp__plugin_hm_code-graph-mcp__find_prs_for_symbol, mcp__plugin_hm_code-graph-mcp__list_services
 model: inherit
 ---
 

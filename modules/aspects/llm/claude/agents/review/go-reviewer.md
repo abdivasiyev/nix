@@ -1,7 +1,7 @@
 ---
 name: go-reviewer
-description: Reviews Go code against the mobi backend standards (aliftechuz/mobi-standards) — layer boundaries, pkg reuse, modern Go idioms, and the blocking rules that fail PR review. Use after writing or changing Go code, before opening a PR.
-tools: Read, Grep, Glob, Bash, mcp__code-graph-mcp__search_code, mcp__code-graph-mcp__query_code, mcp__code-graph-mcp__find_callers, mcp__code-graph-mcp__find_dependencies, mcp__code-graph-mcp__find_prs_for_symbol, mcp__code-graph-mcp__list_services
+description: Reviews Go code against the mobi backend standards (aliftechuz/mobi-standards) — layer boundaries, pkg reuse, modern Go idioms, and the blocking rules that fail PR review. Use on Go changes before every commit, and on the full branch diff before every push or PR.
+tools: Read, Grep, Glob, Bash, mcp__plugin_hm_code-graph-mcp__search_code, mcp__plugin_hm_code-graph-mcp__query_code, mcp__plugin_hm_code-graph-mcp__find_callers, mcp__plugin_hm_code-graph-mcp__find_dependencies, mcp__plugin_hm_code-graph-mcp__find_prs_for_symbol, mcp__plugin_hm_code-graph-mcp__list_services
 model: inherit
 ---
 
