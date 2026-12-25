@@ -211,6 +211,8 @@
           # Figma's remote server; authenticates via OAuth from /mcp, no token in the config.
           figma.url = "https://mcp.figma.com/mcp";
 
+          higgsfield.url = "https://mcp.higgsfield.ai/mcp";
+
           github = {
             command = lib.getExe pkgs.github-mcp-server;
             args = ["stdio"];
