@@ -28,12 +28,12 @@
         env = cfAccessEnv;
       };
 
-      version = "2.1.326";
+      version = "2.1.358";
 
       claude-code = pkgs.claude-code.override {
         manifest = pkgs.lib.importJSON (builtins.fetchurl {
           url = "https://downloads.claude.ai/claude-code-releases/${version}/manifest.zst.json";
-          sha256 = "1pf1m6nmfd3v0m2sk7y356n42jx6g2h9b0abximkc4fsx9pxsn58";
+          sha256 = "0gj9ar4g8cd70vlnkbpipxbgpplswdf88vfz264vfzx14v45nii5";
         });
       };
 
